@@ -4,7 +4,7 @@
   "private": true,
   "description": "Staged, resumable video production pipeline with review gates",
   "scripts": {
-    "test": "node --test test/orchestrator.test.js test/ai-images.test.js",
+    "test": "node --test test/orchestrator.test.js test/ai-images.test.js test/captions.test.js",
     "pipeline": "node src/cli.js"
   },
   "engines": {

@@ -14,12 +14,19 @@ if (process.env.FAIL_STAGE === stage && !fs.existsSync(path.join(dir, `.failed-$
 }
 if (stage === 'research') fs.writeFileSync(path.join(dir, 'research.json'), '{}');
 if (stage === 'script') {
-  fs.writeFileSync(path.join(dir, 'script.json'), '{}');
+  fs.writeFileSync(path.join(dir, 'script.json'), JSON.stringify({ scenes: [
+    { heading: 'a', narration: 'one two three four five six seven eight nine ten' },
+    { heading: 'b', narration: 'short line' },
+    { heading: 'c', narration: 'the last scene has some words too' }] }));
   fs.writeFileSync(path.join(dir, 'metadata.json'), process.env.BAD_METADATA
     ? JSON.stringify({ title: '', categoryId: 'x' })
     : JSON.stringify({ title: 'Test video', description: 'd', tags: ['a', 'b', 'c'] }));
 }
-if (stage === 'narration') ff(['-f', 'lavfi', '-i', 'sine=frequency=440:duration=6', path.join(dir, 'narration.wav')]);
+if (stage === 'narration') {
+  ff(['-f', 'lavfi', '-i', 'sine=frequency=440:duration=6', path.join(dir, 'narration.wav')]);
+  fs.writeFileSync(path.join(dir, 'timings.json'), JSON.stringify([
+    { start: 0, end: 3, speech: 2.6 }, { start: 3, end: 4, speech: 0.8 }, { start: 4, end: 6, speech: 1.6 }]));
+}
 if (stage === 'visuals') {
   fs.mkdirSync(path.join(dir, 'scenes'), { recursive: true });
   ['red', 'green', 'blue'].forEach((c, i) =>

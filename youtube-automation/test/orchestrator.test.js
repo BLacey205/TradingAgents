@@ -34,6 +34,9 @@ test('longform run pauses at review, resumes after approval and completes', asyn
   assert.ok(fs.existsSync(path.join(art, 'video.mp4')));
   assert.ok(fs.existsSync(path.join(art, 'shorts', 'short-2.mp4')));
   assert.ok(fs.existsSync(path.join(art, 'metadata.normalized.json')));
+  assert.ok(fs.existsSync(path.join(art, 'video_nocaps.mp4')));
+  assert.match(fs.readFileSync(path.join(art, 'captions.srt'), 'utf8'), /one two three four five six/);
+  assert.strictEqual(JSON.parse(fs.readFileSync(path.join(art, 'shorts', 'clips.json'), 'utf8'))[0].captions > 0, true);
 });
 
 test('a done stage whose artifact was deleted is regenerated on resume', async () => {
