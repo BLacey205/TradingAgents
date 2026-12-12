@@ -4,7 +4,7 @@ const path = require('path');
 const orchestrator = require('./orchestrator');
 
 const root = path.resolve(__dirname, '..');
-const config = JSON.parse(fs.readFileSync(path.join(root, 'pipeline.config.json'), 'utf8'));
+const config = JSON.parse(fs.readFileSync(process.env.PIPELINE_CONFIG ? path.resolve(process.env.PIPELINE_CONFIG) : path.join(root, 'pipeline.config.json'), 'utf8'));
 const [command, ...args] = process.argv.slice(2);
 
 function usage() {

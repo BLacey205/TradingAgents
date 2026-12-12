@@ -1,0 +1,123 @@
+{
+  "runsDir": "runs",
+  "maxAttempts": 2,
+  "privacy": "private",
+  "profiles": {
+    "longform": {
+      "stages": [
+        "research",
+        "script",
+        "narration",
+        "visuals",
+        "assemble",
+        "metadata",
+        "review",
+        "shorts",
+        "publish"
+      ],
+      "video": {
+        "width": 1920,
+        "height": 1080,
+        "fps": 30
+      },
+      "shorts": {
+        "count": 3,
+        "seconds": 45
+      }
+    },
+    "shorts": {
+      "stages": [
+        "research",
+        "script",
+        "narration",
+        "visuals",
+        "assemble",
+        "metadata",
+        "review",
+        "publish"
+      ],
+      "video": {
+        "width": 1080,
+        "height": 1920,
+        "fps": 30
+      }
+    }
+  },
+  "stages": {
+    "research": {
+      "type": "command",
+      "command": [
+        "node",
+        "adapters/demo-script.js"
+      ],
+      "produces": [
+        "research.json"
+      ]
+    },
+    "script": {
+      "type": "command",
+      "command": [
+        "node",
+        "adapters/demo-script.js"
+      ],
+      "produces": [
+        "script.json"
+      ]
+    },
+    "narration": {
+      "type": "command",
+      "command": [
+        "node",
+        "adapters/tts-espeak.js"
+      ],
+      "produces": [
+        "narration.wav"
+      ]
+    },
+    "visuals": {
+      "type": "command",
+      "command": [
+        "/usr/bin/python3",
+        "adapters/cards.py"
+      ],
+      "produces": [
+        "scenes"
+      ]
+    },
+    "assemble": {
+      "type": "builtin",
+      "produces": [
+        "video.mp4"
+      ]
+    },
+    "metadata": {
+      "type": "builtin",
+      "produces": [
+        "metadata.normalized.json"
+      ]
+    },
+    "review": {
+      "type": "builtin",
+      "gate": true
+    },
+    "shorts": {
+      "type": "builtin",
+      "produces": [
+        "shorts"
+      ]
+    },
+    "publish": {
+      "type": "command",
+      "command": [
+        "node",
+        "adapters/dry-run-publish.js"
+      ],
+      "requires": [
+        "review"
+      ],
+      "produces": [
+        "publish-result.json"
+      ]
+    }
+  }
+}
