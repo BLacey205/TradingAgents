@@ -1,15 +1,44 @@
 {
   "title": "5 Checks Before You Publish a YouTube Video",
   "description": "A quick pre-publish checklist: title length, description, tags, category and privacy. Made with the production pipeline demo.",
-  "tags": ["youtube tips", "publishing checklist", "video workflow", "creator tools"],
+  "tags": [
+    "youtube tips",
+    "publishing checklist",
+    "video workflow",
+    "creator tools"
+  ],
   "categoryId": "27",
   "defaultLanguage": "en",
   "scenes": [
-    { "heading": "Before you hit publish", "narration": "Five quick checks before you publish a YouTube video." },
-    { "heading": "1. Title under 100 characters", "narration": "One. Keep the title under one hundred characters, and put the hook first." },
-    { "heading": "2. A real description", "narration": "Two. Write a description. An empty one is a missed chance to explain the video." },
-    { "heading": "3. At least three tags", "narration": "Three. Add at least three relevant tags, without duplicates." },
-    { "heading": "4. Valid category and language", "narration": "Four. Use a numeric category I D and a valid language code." },
-    { "heading": "5. Upload as private first", "narration": "Five. Upload as private first, review it, then go live." }
+    {
+      "heading": "Before you hit publish",
+      "narration": "Five quick checks before you publish a YouTube video.",
+      "visual": "A creator at a desk about to press a glowing Publish button on a laptop, checklist floating nearby."
+    },
+    {
+      "heading": "1. Title under 100 characters",
+      "narration": "One. Keep the title under one hundred characters, and put the hook first.",
+      "visual": "A video title bar shown as a long ruler being measured, with a bold hook word glowing at the start of it."
+    },
+    {
+      "heading": "2. A real description",
+      "narration": "Two. Write a description. An empty one is a missed chance to explain the video.",
+      "visual": "A blank document page being filled with lines of text by a pen, contrasted with an empty page fading away."
+    },
+    {
+      "heading": "3. At least three tags",
+      "narration": "Three. Add at least three relevant tags, without duplicates.",
+      "visual": "Three colorful tag labels hanging from strings on a hook, each a different color, neatly arranged."
+    },
+    {
+      "heading": "4. Valid category and language",
+      "narration": "Four. Use a numeric category I D and a valid language code.",
+      "visual": "A globe with a folder-and-grid category icon beside it, connected by a thin line, suggesting language and category settings."
+    },
+    {
+      "heading": "5. Upload as private first",
+      "narration": "Five. Upload as private first, review it, then go live.",
+      "visual": "A padlock icon over a video thumbnail, with a small preview window beside it, suggesting a private upload before going live."
+    }
   ]
 }

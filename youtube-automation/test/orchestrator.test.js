@@ -93,3 +93,24 @@ test('shorts profile produces a vertical video', async () => {
     '-show_entries', 'stream=width,height', '-of', 'csv=p=0', path.join(root, 'runs', 'g', 'artifacts', 'video.mp4')]).toString().trim();
   assert.strictEqual(size, '360,640');
 });
+
+test('assemble handles mixed PNG/JPEG scenes of different sizes without truncating', async () => {
+  const { root, config } = setup();
+  const args = { config, root, profile: 'longform', topic: 't', runId: 'h', log: quiet };
+  await orchestrator.run(args);
+  const art = path.join(root, 'runs', 'h', 'artifacts');
+  const { execFileSync } = require('child_process');
+  // replace the last two scenes with JPEGs of another size
+  for (const n of ['s1', 's2']) {
+    fs.rmSync(path.join(art, 'scenes', `${n}.png`));
+    execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'lavfi', '-i', 'color=c=orange:s=800x500', '-frames:v', '1', path.join(art, 'scenes', `${n}.jpg`)]);
+  }
+  fs.rmSync(path.join(art, 'video.mp4'));
+  const state = require('../src/lib/state');
+  const saved = state.load(path.join(root, 'runs', 'h'));
+  saved.stages.assemble.status = 'pending';
+  state.save(path.join(root, 'runs', 'h'), saved);
+  await orchestrator.run(args);
+  const seconds = parseFloat(execFileSync('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', path.join(art, 'video.mp4')]));
+  assert.ok(Math.abs(seconds - 6) < 1, `video was ${seconds}s`);
+});
