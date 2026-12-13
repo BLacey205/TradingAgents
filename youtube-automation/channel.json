@@ -1,0 +1,28 @@
+{
+  "niche": "Brand stories for small product sellers (Shopify and Etsy sellers, first-time product creators)",
+  "formats": [
+    "One frustration-to-fix story per video",
+    "One step of building a brand character per video"
+  ],
+  "offer": {
+    "name": "Find Your Maya: The Character-Driven Brand Playbook",
+    "price_usd": 12,
+    "type": "PDF",
+    "store": "TreeCity Shopify store",
+    "url": "OFFER_URL_PLACEHOLDER",
+    "status": "draft: page not published; keep the placeholder until it is"
+  },
+  "placement": {
+    "channel_profile_links": true,
+    "longform_description": true,
+    "end_screens": true,
+    "shorts": "No clickable links in Shorts descriptions or comments; set each Short's related-video link to a long-form video"
+  },
+  "guardrails": [
+    "Business topics only: no health, legal or financial advice",
+    "Fact-check every claim about a real brand",
+    "Label fictional characters as fictional",
+    "Keep the human review gate on",
+    "Disclose affiliate or sponsored relationships if any are added"
+  ]
+}

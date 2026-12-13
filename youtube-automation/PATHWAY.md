@@ -23,11 +23,13 @@ Also required for any Partner Program tier: no active Community Guidelines strik
 - **No AI persona giving health, legal, financial or political advice** as if it were a human expert. This blocks monetization on those topics.
 - Reused or clipped material needs substantial original commentary.
 - Affiliate links must be disclosed to viewers (and may carry local legal requirements).
+- Links in Shorts descriptions and comments are **not clickable** ([YouTube Help](https://support.google.com/youtube/answer/13748639)). Put the offer in the channel profile links, long-form descriptions and end screens, and point each Short's related-video link to a long-form video.
+- Fact-check every claim about a real brand, label fictional characters as fictional, and stay on business topics.
 
 ## Phases
 
 ### Phase 0: Foundations (before video 1)
-- [ ] Choose the niche and the offer. Decision for you: the demo videos are about YouTube publishing tips, which suits creator-tool affiliate offers, but any niche with a $1+ offer works.
+- [x] Niche and offer chosen (see `channel.json`): brand stories for small product sellers (Shopify and Etsy sellers, first-time product creators). Offer: *Find Your Maya: The Character-Driven Brand Playbook*, a $12 PDF on the TreeCity Shopify store. Its page is still a draft, so the link stays a placeholder until published.
 - [ ] Create the channel, turn on 2-Step Verification, set uploads to private by default (already the pipeline default).
 - [ ] Set up the free link-in-bio or product page for the offer.
 - Exit: channel exists, offer chosen, first script angle written.
@@ -37,7 +39,7 @@ Done: staged resumable pipeline, review gate, metadata validation, Ken Burns mot
 - [ ] **Script adapter** driven by a model, taking a topic and offer and returning scenes, per-scene `visual` prompts and metadata. Free options: a local model through Ollama, or a free-tier API key.
 - [ ] **Better narration:** local Kokoro in place of espeak.
 - [ ] **YouTube upload adapter** (private upload, then manual publish) using Desktop OAuth.
-- [ ] **Per-video offer block:** description template with the link and disclosure line, validated by the metadata stage.
+- [ ] **Per-video offer block:** long-form description template with the offer link (placeholder until the page is published); Shorts get no link in the description, and their related-video link points to a long-form video.
 - Exit: `run longform "<topic>"` produces a reviewable video and Shorts with no manual file handling.
 
 ### Phase 2: Launch (target: 3 uploads per week, 4 weeks)
@@ -51,7 +53,7 @@ Done: staged resumable pipeline, review gate, metadata validation, Ken Burns mot
 - Exit: a repeatable format with rising average view duration.
 
 ### Phase 4: First dollar
-- **Off-platform:** the first affiliate sale or $1 product sale counts.
+- **Off-platform:** the first sale of the $12 playbook counts, so the first dollar needs only one buyer.
 - **On-platform:** apply for the expanded tier once 500 subscribers, 3 uploads in 90 days and 3,000 hours (or 3M Shorts views) are met.
 - Exit: first $1 recorded.
 
@@ -66,6 +68,7 @@ Apply for the full Partner Program when the thresholds are met, add more offers,
 - If a niche or topic triggers the advice-persona rule above, switch topics or add a real, named human presenter.
 
 ## Sources
+- [Sharing links with your audiences](https://support.google.com/youtube/answer/13748639)
 - [YouTube Partner Program overview and eligibility](https://support.google.com/youtube/answer/72851)
 - [Expanded Partner Program overview](https://support.google.com/youtube/answer/13429240)
 - [Updates to eligibility](https://support.google.com/youtube/blog/451804019/updates-to-the-youtube-partner-program-new-earning-opportunities-changes-to-eligibility)
