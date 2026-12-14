@@ -36,7 +36,7 @@ Also required for any Partner Program tier: no active Community Guidelines strik
 
 ### Phase 1: Build the pipeline for real (current work)
 Done: staged resumable pipeline, review gate, metadata validation, Ken Burns motion clips, timed captions, captioned vertical Shorts, AI image adapter (Gemini/OpenAI), dry-run publish.
-- [ ] **Script adapter** driven by a model, taking a topic and offer and returning scenes, per-scene `visual` prompts and metadata. Free options: a local model through Ollama, or a free-tier API key.
+- [x] **Script adapter** (`adapters/gemini-script.js`, Gemini `gemini-flash-latest`): topic + `channel.json` in; scenes with `visual` prompts, metadata, fictional-character list, real-brand claims and `review-notes.md` out. Code (not the model) appends the offer block, fiction notice and Shorts rule. Run with `PIPELINE_CONFIG=pipeline.gemini.json`.
 - [ ] **Better narration:** local Kokoro in place of espeak.
 - [ ] **YouTube upload adapter** (private upload, then manual publish) using Desktop OAuth.
 - [ ] **Per-video offer block:** long-form description template with the offer link (placeholder until the page is published); Shorts get no link in the description, and their related-video link points to a long-form video.

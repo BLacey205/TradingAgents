@@ -35,7 +35,7 @@ async function main() {
   } else if (command === 'approve') {
     const [runId, stage] = args;
     if (!runId || !stage) usage();
-    orchestrator.approve({ config, root, runId, stage });
+    orchestrator.approve({ config, root, runId, stage, allowPlaceholder: args.includes('--allow-placeholder') });
     console.log(`approved ${stage}`);
   } else if (command === 'status') {
     if (!args[0]) usage();

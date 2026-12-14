@@ -95,12 +95,18 @@ async function run({ config, root, profile, topic, runId, log = console.log }) {
   return { status: 'complete', dir };
 }
 
-function approve({ config, root, runId, stage }) {
+function approve({ config, root, runId, stage, allowPlaceholder = false }) {
   const dir = state.runDir(config, runId, root);
   if (!state.exists(dir)) throw new Error(`No such run: ${runId}`);
   const current = state.load(dir);
   if (current.stages[stage]?.status !== 'awaiting_approval') {
     throw new Error(`Stage "${stage}" is not awaiting approval`);
+  }
+  if (stage === 'review' && !allowPlaceholder) {
+    const file = path.join(dir, 'artifacts', 'metadata.normalized.json');
+    if (fs.existsSync(file) && fs.readFileSync(file, 'utf8').includes('OFFER_URL_PLACEHOLDER')) {
+      throw new Error('The description still contains OFFER_URL_PLACEHOLDER: set the real offer.url in channel.json (or pass --allow-placeholder for a dry run)');
+    }
   }
   current.approvals[stage] = { at: new Date().toISOString() };
   current.stages[stage].status = 'done';
