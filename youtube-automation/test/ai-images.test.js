@@ -85,3 +85,16 @@ test('safeguards: no key, scene cap, and dry run make no calls', async () => {
   assert.throws(() => pickProvider({ VISUALS_PROVIDER: 'bogus' }), /Unknown/);
   assert.match(buildPrompt({ heading: 'a', narration: 'b', visual: 'a fox' }, 'S'), /a fox/);
 });
+
+test('manual provider makes no API call and reports missing scenes with their prompts', async () => {
+  const dir = workdir(3);
+  fs.mkdirSync(path.join(dir, 'scenes'));
+  fs.writeFileSync(path.join(dir, 'scenes', 's00.png'), PNG);
+  const env = { VISUALS_PROVIDER: 'manual', GEMINI_API_KEY: 'would-be-charged', GEMINI_BASE_URL: 'http://127.0.0.1:1' };
+  await assert.rejects(generateScenes({ artifacts: dir, profile: 'longform', log: quiet, env }), /2 scene image\(s\) missing \(2, 3\)/);
+  const prompts = JSON.parse(fs.readFileSync(path.join(dir, 'scene-prompts.json'), 'utf8'));
+  assert.deepStrictEqual(prompts.map(p => p.scene), [2, 3]);
+  fs.writeFileSync(path.join(dir, 'scenes', 's01.png'), PNG);
+  fs.writeFileSync(path.join(dir, 'scenes', 's02.png'), PNG);
+  assert.strictEqual((await generateScenes({ artifacts: dir, profile: 'longform', log: quiet, env })).provider, 'manual');
+});

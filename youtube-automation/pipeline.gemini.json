@@ -68,7 +68,7 @@
       "type": "command",
       "command": [
         "node",
-        "adapters/tts-espeak.js"
+        "adapters/tts-kokoro.js"
       ],
       "produces": [
         "narration.wav"

@@ -12,7 +12,7 @@ const EXT = { 'image/png': 'png', 'image/jpeg': 'jpg', 'image/webp': 'webp' };
 
 function pickProvider(env) {
   const wanted = (env.VISUALS_PROVIDER || '').toLowerCase();
-  if (wanted) {
+  if (wanted && wanted !== 'manual') {
     if (!['gemini', 'openai'].includes(wanted)) throw new Error(`Unknown VISUALS_PROVIDER "${wanted}"`);
     if (!env[`${wanted.toUpperCase()}_API_KEY`]) throw new Error(`${wanted.toUpperCase()}_API_KEY is not set`);
     return wanted;
@@ -87,6 +87,17 @@ async function generateScenes({ artifacts, profile, env = process.env, log = con
   if (env.VISUALS_DRY_RUN === '1') {
     prompts.forEach((p, i) => log(`[dry run] scene ${i + 1}: ${p}`));
     return { generated: 0, skipped: 0, dryRun: true };
+  }
+  if ((env.VISUALS_PROVIDER || '').toLowerCase() === 'manual') {
+    // No API calls: every scene image must already be in scenes/. Otherwise list what is missing.
+    const have = fs.readdirSync(dir);
+    const missing = scenes.map((_, i) => i).filter(i => !have.some(f => f.startsWith(`s${String(i).padStart(2, '0')}.`)));
+    if (missing.length) {
+      fs.writeFileSync(path.join(artifacts, 'scene-prompts.json'),
+        JSON.stringify(missing.map(i => ({ scene: i + 1, file: `s${String(i).padStart(2, '0')}`, prompt: prompts[i] })), null, 2));
+      throw new Error(`Manual visuals: ${missing.length} scene image(s) missing (${missing.map(i => i + 1).join(', ')}); prompts in scene-prompts.json`);
+    }
+    return { generated: 0, skipped: scenes.length, provider: 'manual' };
   }
   const provider = pickProvider(env);
   const generate = provider === 'gemini' ? gemini : openai;
