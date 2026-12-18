@@ -11,8 +11,8 @@
         "visuals",
         "assemble",
         "metadata",
-        "review",
         "shorts",
+        "review",
         "publish"
       ],
       "video": {
@@ -22,7 +22,8 @@
       },
       "shorts": {
         "count": 3,
-        "seconds": 45
+        "maxSeconds": 58,
+        "layout": "fit"
       }
     },
     "shorts": {
