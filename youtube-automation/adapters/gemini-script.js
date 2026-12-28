@@ -44,7 +44,15 @@ const SCHEMA = {
   required: ['angle', 'title', 'description', 'tags', 'fictional', 'real_brand_claims', 'scenes']
 };
 
-async function generate({ topic, channel, profile, env }) {
+function userPrompt(topic, overrides) {
+  if (!overrides?.outline) return `Topic for this video: ${topic}`;
+  const beats = overrides.outline.map((o, i) => `${i + 1}. "${o.heading}": ${o.beat}`).join('\n');
+  return `Topic for this video: ${topic}\n\nStory brief: ${overrides.brief || ''}\n\n` +
+    `Write narration for EXACTLY these ${overrides.outline.length} scenes, in this order, one narration per scene ` +
+    `(return them in "scenes", keeping each heading as given):\n${beats}`;
+}
+
+async function generate({ topic, channel, profile, env, overrides }) {
   const model = env.GEMINI_TEXT_MODEL || 'gemini-flash-latest';
   const base = env.GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com';
   const key = env.GEMINI_API_KEY || env.GOOGLE_API_KEY;
@@ -56,7 +64,7 @@ async function generate({ topic, channel, profile, env }) {
       headers: { 'content-type': 'application/json', 'x-goog-api-key': key },
       body: JSON.stringify({
         systemInstruction: { parts: [{ text: systemPrompt(channel, profile) }] },
-        contents: [{ parts: [{ text: `Topic for this video: ${topic}` }] }],
+        contents: [{ parts: [{ text: userPrompt(topic, overrides) }] }],
         generationConfig: { responseMimeType: 'application/json', responseSchema: SCHEMA, temperature: 0.9 }
       })
     });
@@ -122,25 +130,51 @@ async function main(env = process.env) {
   // One model call serves both stages: it is cached in .generated.json so a resume of the
   // script stage never pays for (or changes) the research angle.
   const cache = path.join(dir, '.generated.json');
+  const overrides = env.OVERRIDES_FILE ? JSON.parse(fs.readFileSync(path.resolve(env.OVERRIDES_FILE), 'utf8')) : null;
+  // A pinned script (saved next to the overrides) is reused instead of calling the model, so a
+  // rebuild never changes the words a person has already reviewed. Delete it to regenerate.
+  const pinned = overrides ? path.join(path.dirname(path.resolve(env.OVERRIDES_FILE)), 'script.pinned.json') : null;
   let out;
   if (fs.existsSync(cache)) {
     out = JSON.parse(fs.readFileSync(cache, 'utf8'));
+  } else if (pinned && fs.existsSync(pinned)) {
+    out = JSON.parse(fs.readFileSync(pinned, 'utf8'));
+    fs.writeFileSync(cache, JSON.stringify(out));
   } else {
-    out = await generate({ topic: env.TOPIC, channel, profile, env });
+    out = await generate({ topic: env.TOPIC, channel, profile, env, overrides });
+    if (overrides?.outline) {
+      if (out.scenes.length !== overrides.outline.length) {
+        throw new Error(`Expected ${overrides.outline.length} scenes from the outline, got ${out.scenes.length}`);
+      }
+      // headings and picture prompts are fixed by the outline; only the narration is written
+      out.scenes = out.scenes.map((sc, i) => ({ ...sc, heading: overrides.outline[i].heading, visual: overrides.outline[i].visual }));
+    }
     validate(out, profile);
     fs.writeFileSync(cache, JSON.stringify(out));
+    if (pinned) fs.writeFileSync(pinned, JSON.stringify(out, null, 2));
   }
   if (env.STAGE === 'research') {
     fs.writeFileSync(research, JSON.stringify({ topic: env.TOPIC, angle: out.angle }, null, 2));
     return;
   }
-  const metadata = {
-    title: out.title,
-    description: buildDescription(out.description, out, channel, profile),
-    tags: out.tags,
-    categoryId: '22',
-    defaultLanguage: 'en'
-  };
+  let metadata;
+  if (overrides?.metadata) {
+    // exact title and description as supplied; the offer link must be the real one
+    const { title, description } = overrides.metadata;
+    if (!description.includes(channel.offer.url) || channel.offer.url.includes(PLACEHOLDER)) {
+      throw new Error('Description must contain the live offer URL from channel.json');
+    }
+    metadata = { title, description, tags: out.tags, categoryId: '22', defaultLanguage: 'en' };
+    fs.writeFileSync(path.join(dir, 'overrides.json'), JSON.stringify(overrides));
+  } else {
+    metadata = {
+      title: out.title,
+      description: buildDescription(out.description, out, channel, profile),
+      tags: out.tags,
+      categoryId: '22',
+      defaultLanguage: 'en'
+    };
+  }
   fs.writeFileSync(scriptFile, JSON.stringify({
     scenes: out.scenes, fictional: out.fictional, real_brand_claims: out.real_brand_claims
   }, null, 2));

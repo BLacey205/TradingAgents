@@ -35,8 +35,20 @@ module.exports = async function shorts(ctx) {
   const layout = opts.layout === 'crop' ? CROP : FIT;
   const total = await duration(video);
 
+  const overrides = readJson(path.join(ctx.artifacts, 'overrides.json'), null);
+  const planned = overrides?.shorts;
+
   let windows;
-  if (timings && timings.length) {
+  if (planned && timings && timings.length) {
+    // explicit scene groups (1-based, inclusive): each Short is exactly those scenes
+    windows = planned.map(g => {
+      const [a, b] = g.scenes;
+      if (!(a >= 1 && b >= a && b <= timings.length)) throw new Error(`Bad Short scene group ${g.scenes}`);
+      const w = { from: a - 1, to: b, start: timings[a - 1].start, end: Math.min(timings[b - 1].end, total) };
+      if (w.end - w.start > 60) throw new Error(`Short covering scenes ${a}-${b} is ${(w.end - w.start).toFixed(1)}s (limit 60s)`);
+      return w;
+    });
+  } else if (timings && timings.length) {
     windows = planWindows(timings, count, maxSeconds).map(w => ({ ...w, end: Math.min(w.end, total) }));
   } else {
     const length = Math.min(opts.seconds || 45, total);
@@ -70,7 +82,14 @@ module.exports = async function shorts(ctx) {
 
     // Per-Short metadata, validated like the long video's.
     const first = scenes[w.from]?.heading;
-    const metadata = {
+    const exact = planned?.[i];
+    const metadata = exact ? {
+      title: exact.title,
+      description: exact.description,
+      tags: [...new Set([...(longMeta.tags || []), 'shorts'])],
+      categoryId: longMeta.categoryId || '22',
+      defaultLanguage: longMeta.defaultLanguage || 'en'
+    } : {
       title: first ? `${first} #Shorts` : `${longMeta.title || 'Brand story'} #Shorts`,
       description: [
         `Part ${i + 1} of ${windows.length}: ${longMeta.title || ''}`.trim(),
