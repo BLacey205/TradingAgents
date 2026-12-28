@@ -56,7 +56,9 @@ test('research and script stages share one model call and write all artifacts', 
     assert.match(request.systemInstruction.parts[0].text, /no health, legal or financial advice/i);
     assert.match(request.contents[0].parts[0].text, /my topic/);
     for (const f of ['research.json', 'script.json', 'metadata.json', 'review-notes.md']) assert.ok(fs.existsSync(path.join(dir, f)), f);
-    assert.match(fs.readFileSync(path.join(dir, 'review-notes.md'), 'utf8'), /OFFER_URL_PLACEHOLDER/);
+    const notes = fs.readFileSync(path.join(dir, 'review-notes.md'), 'utf8');
+    if (channel.offer.url === 'OFFER_URL_PLACEHOLDER') assert.match(notes, /OFFER_URL_PLACEHOLDER/);
+    else assert.ok(!notes.includes('## Offer link'), 'no placeholder warning once the offer URL is real');
   } finally { server.close(); }
 });
 
