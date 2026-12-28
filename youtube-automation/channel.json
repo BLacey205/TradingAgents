@@ -9,8 +9,8 @@
     "price_usd": 12,
     "type": "PDF",
     "store": "TreeCity Shopify store",
-    "url": "OFFER_URL_PLACEHOLDER",
-    "status": "draft: page not published; keep the placeholder until it is"
+    "url": "https://treecity.shop/products/find-your-maya",
+    "status": "live (on sale since 2026-12-26)"
   },
   "placement": {
     "channel_profile_links": true,
