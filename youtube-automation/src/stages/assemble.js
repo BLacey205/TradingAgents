@@ -3,6 +3,7 @@ const path = require('path');
 const { ffmpeg, duration } = require('../lib/ffmpeg');
 const { buildCues, toSrt } = require('../lib/captions');
 const { burn } = require('../lib/burn');
+const { groupScenes, videoSceneClip } = require('../lib/sceneclips');
 
 // Motion: every scene becomes a short clip with a slow Ken Burns move (zoom in, zoom out, pan),
 // timed to its narration, then the clips are joined, muxed with the narration and captioned.
@@ -20,11 +21,10 @@ function motion(index, frames, width, height) {
 module.exports = async function assemble(ctx) {
   const audio = path.join(ctx.artifacts, 'narration.wav');
   const scenesDir = path.join(ctx.artifacts, 'scenes');
-  const images = fs.existsSync(scenesDir)
-    ? fs.readdirSync(scenesDir).filter(f => /\.(png|jpe?g)$/i.test(f)).sort()
-    : [];
+  const groups = fs.existsSync(scenesDir) ? groupScenes(fs.readdirSync(scenesDir)) : [];
+  const images = groups; // one entry per scene
   if (!fs.existsSync(audio)) throw new Error('narration.wav is missing');
-  if (!images.length) throw new Error('No scene images in artifacts/scenes');
+  if (!groups.length) throw new Error('No scene images or clips in artifacts/scenes');
 
   const { width, height, fps } = ctx.profile.video;
   const total = await duration(audio);
@@ -33,7 +33,7 @@ module.exports = async function assemble(ctx) {
   const timingsFile = path.join(ctx.artifacts, 'timings.json');
   let timings = fs.existsSync(timingsFile) ? JSON.parse(fs.readFileSync(timingsFile, 'utf8')) : null;
   if (timings && timings.length !== images.length) {
-    throw new Error(`${images.length} scene images but ${timings.length} narration timings`);
+    throw new Error(`${images.length} scenes in scenes/ but ${timings.length} narration timings`);
   }
   if (!timings) {
     const per = total / images.length;
@@ -49,11 +49,16 @@ module.exports = async function assemble(ctx) {
     const frames = Math.max(1, Math.round(seconds * fps));
     const m = motion(i, frames, width, height);
     const clip = path.join(work, `c${String(i).padStart(3, '0')}.mp4`);
-    // upscale first so the slow zoom does not shimmer, then zoom/pan down to the output size
-    const filter = `scale=${width * 2}:${height * 2}:force_original_aspect_ratio=increase,crop=${width * 2}:${height * 2},` +
-      `${m.base}${fps}:z='${m.z}':x='${m.x}':y='${m.y}',format=yuv420p`;
-    await ffmpeg(['-i', path.join(scenesDir, images[i]), '-vf', filter, '-frames:v', String(frames),
-      '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', clip]);
+    if (groups[i].kind === 'video') {
+      // real motion clips: used as they are, fitted to the scene's narration length
+      await videoSceneClip(groups[i].files.map(f => path.join(scenesDir, f)), seconds, { width, height, fps }, work, clip);
+    } else {
+      // still picture: slow Ken Burns move. Upscale first so the zoom does not shimmer.
+      const filter = `scale=${width * 2}:${height * 2}:force_original_aspect_ratio=increase,crop=${width * 2}:${height * 2},` +
+        `${m.base}${fps}:z='${m.z}':x='${m.x}':y='${m.y}',format=yuv420p`;
+      await ffmpeg(['-i', path.join(scenesDir, groups[i].files[0]), '-vf', filter, '-frames:v', String(frames),
+        '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', clip]);
+    }
     entries.push(`file '${clip.replace(/'/g, "'\\''")}'`);
   }
   const list = path.join(work, 'clips.txt');
