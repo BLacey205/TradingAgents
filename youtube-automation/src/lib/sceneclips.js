@@ -33,15 +33,30 @@ async function videoSceneClip(files, seconds, { width, height, fps }, work, out)
   const norm = [];
   for (const [i, f] of files.entries()) {
     const o = path.join(work, `${path.basename(out, '.mp4')}-n${i}.mp4`);
-    await ffmpeg(['-i', f, '-vf', fit, ...enc, o]);
+    // a file with "-rev" in its name plays backwards, so two clips cut from the same picture
+    // can be joined on that picture: s03-1-rev.mp4 (ends on the picture) then s03-2.mp4 (starts on it)
+    const reversed = /-rev\./i.test(path.basename(f));
+    await ffmpeg(['-i', f, '-vf', reversed ? `${fit},reverse` : fit, ...enc, o]);
     norm.push(o);
   }
   let joined = norm[0];
   if (norm.length > 1) {
-    const list = path.join(work, `${path.basename(out, '.mp4')}-list.txt`);
-    fs.writeFileSync(list, norm.map(n => `file '${n.replace(/'/g, "'\\''")}'`).join('\n'));
+    // Join with a short crossfade: generated clips drift slightly from the picture they start on,
+    // so a hard cut would pop. Each fade eats FADE seconds of overlap.
+    const FADE = 0.5;
+    const lens = [];
+    for (const n of norm) lens.push(await duration(n));
+    const parts = [];
+    let soFar = lens[0];
+    let prev = '[0:v]';
+    for (let k = 1; k < norm.length; k++) {
+      const label = k === norm.length - 1 ? '[v]' : `[x${k}]`;
+      parts.push(`${prev}[${k}:v]xfade=transition=fade:duration=${FADE}:offset=${(soFar - FADE).toFixed(3)}${label}`);
+      soFar += lens[k] - FADE;
+      prev = label;
+    }
     joined = path.join(work, `${path.basename(out, '.mp4')}-joined.mp4`);
-    await ffmpeg(['-f', 'concat', '-safe', '0', '-i', list, ...enc, joined]);
+    await ffmpeg([...norm.flatMap(n => ['-i', n]), '-filter_complex', parts.join(';'), '-map', '[v]', ...enc, joined]);
   }
   const have = await duration(joined);
   if (have >= seconds) {

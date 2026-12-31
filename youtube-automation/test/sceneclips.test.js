@@ -46,3 +46,22 @@ test('assemble mixes motion clips and still pictures and matches the narration l
   assert.strictEqual(r.scenes, 3);
   assert.ok(Math.abs(dur(path.join(dir, 'video.mp4')) - 9) < 0.5);
 });
+
+test('a -rev file plays backwards, so clips from one picture join without a jump', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'rev-'));
+  const src = path.join(dir, 's00-1-rev.mp4');
+  // a counter clip: the frame content changes steadily, so first/last frames differ a lot
+  ff(['-f', 'lavfi', '-i', 'testsrc=size=320x240:rate=24:duration=3', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', src]);
+  const out = path.join(dir, 'out.mp4');
+  await videoSceneClip([src], 3, { width: 320, height: 240, fps: 24 }, dir, out);
+  const grab = (file, args, png) => ff([...args, '-i', file, '-frames:v', '1', png]);
+  grab(src, ['-sseof', '-0.05'], path.join(dir, 'src_last.png'));
+  grab(out, [], path.join(dir, 'out_first.png'));
+  grab(src, [], path.join(dir, 'src_first.png'));
+  const psnr = (a, b) => {
+    const r = require('child_process').spawnSync('ffmpeg', ['-i', a, '-i', b, '-lavfi', 'psnr', '-f', 'null', '-'], { encoding: 'utf8' });
+    return parseFloat(/average:([\d.]+|inf)/.exec(r.stderr)[1]);
+  };
+  assert.ok(psnr(path.join(dir, 'out_first.png'), path.join(dir, 'src_last.png')) > 25, 'reversed clip starts on the source\'s last frame');
+  assert.ok(psnr(path.join(dir, 'out_first.png'), path.join(dir, 'src_first.png')) < 20, 'and not on its first frame');
+});
